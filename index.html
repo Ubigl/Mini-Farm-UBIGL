@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mini Farm  UBIGLab</title>
+<title>Mini Farm Pro UBIGLab</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -16,7 +16,13 @@ body {
     margin: 0;
     padding: 20px;
     min-height: 100vh;
+    transition: background 1s ease;
 }
+
+body.spring { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); }
+body.summer { background: linear-gradient(135deg, #f46b45 0%, #eea849 100%); }
+body.autumn { background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%); }
+body.winter { background: linear-gradient(135deg, #2c3e50 0%, #bdc3c7 100%); }
 
 h1 {
     font-size: 2.5em;
@@ -27,7 +33,7 @@ h1 {
 #stats {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    gap: 15px;
     margin: 20px 0;
     flex-wrap: wrap;
 }
@@ -35,12 +41,25 @@ h1 {
 .stat-box {
     background: rgba(255,255,255,0.1);
     backdrop-filter: blur(10px);
-    padding: 10px 20px;
+    padding: 8px 15px;
     border-radius: 12px;
     border: 2px solid rgba(255,255,255,0.2);
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+#weather-indicator {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    padding: 15px;
+    border-radius: 15px;
+    border: 2px solid rgba(255,255,255,0.3);
+    z-index: 1000;
+    text-align: left;
 }
 
 #farm-container {
@@ -125,7 +144,7 @@ h1 {
     gap: 20px;
     flex-wrap: wrap;
     margin-top: 20px;
-    max-width: 1200px;
+    max-width: 1400px;
     margin-left: auto;
     margin-right: auto;
 }
@@ -136,13 +155,13 @@ h1 {
     padding: 15px;
     border-radius: 15px;
     border: 2px solid rgba(255,255,255,0.2);
-    min-width: 300px;
+    min-width: 280px;
     box-shadow: 0 8px 16px rgba(0,0,0,0.2);
 }
 
 .panel h3 {
     margin-top: 0;
-    font-size: 1.5em;
+    font-size: 1.3em;
     color: #ffd700;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
 }
@@ -157,7 +176,7 @@ button {
     color: white;
     transition: all 0.3s ease;
     box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-    font-size: 14px;
+    font-size: 13px;
 }
 
 button:hover:not(:disabled) {
@@ -181,6 +200,7 @@ button:disabled {
     background: rgba(0,0,0,0.2);
     border-radius: 8px;
     transition: background 0.3s ease;
+    font-size: 14px;
 }
 
 .shop-item:hover {
@@ -190,6 +210,11 @@ button:disabled {
 .shop-item.selected {
     background: rgba(76, 175, 80, 0.3);
     border: 2px solid #4caf50;
+}
+
+.shop-item.owned {
+    background: rgba(255, 215, 0, 0.2);
+    border: 2px solid #ffd700;
 }
 
 .notification {
@@ -227,7 +252,7 @@ button:disabled {
 }
 
 .controls button {
-    margin: 0 5px;
+    margin: 5px;
     padding: 10px 20px;
 }
 
@@ -238,11 +263,41 @@ button:disabled {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 999;
+    z-index: 500;
 }
 
-.rain {
-    background: linear-gradient(transparent, rgba(255,255,255,0.2));
+.rain-drop {
+    position: absolute;
+    width: 2px;
+    height: 20px;
+    background: linear-gradient(transparent, rgba(255,255,255,0.6));
+    animation: rain-fall 1s linear infinite;
+}
+
+@keyframes rain-fall {
+    to { transform: translateY(100vh); }
+}
+
+.snow-flake {
+    position: absolute;
+    color: white;
+    font-size: 20px;
+    animation: snow-fall 5s linear infinite;
+}
+
+@keyframes snow-fall {
+    to { transform: translateY(100vh) rotate(360deg); }
+}
+
+.animal-icon {
+    font-size: 40px;
+    display: inline-block;
+    animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
 }
 
 @media (max-width: 768px) {
@@ -258,6 +313,13 @@ button:disabled {
         flex-direction: column;
         align-items: center;
     }
+    #weather-indicator {
+        position: relative;
+        left: 0;
+        margin: 10px auto;
+        width: 90%;
+        max-width: 300px;
+    }
 }
 </style>
 </head>
@@ -266,8 +328,16 @@ button:disabled {
 
 <h1>🌱 Mini Farm UBIGLab</h1>
 
+<div id="weather-indicator">
+    <div><strong>🌦️ Погода:</strong> <span id="weather-status">Солнечно</span></div>
+    <div><strong>📅 Сезон:</strong> <span id="season-status">Весна</span></div>
+    <div style="font-size: 12px; opacity: 0.8; margin-top: 5px;">
+        <span id="weather-effect-text">+25% урожай</span>
+    </div>
+</div>
+
 <div id="stats">
-    <div class="stat-box">💰 Монеты: <span id="coins">0</span></div>
+    <div class="stat-box">💰 Монеты: <span id="coins">10</span></div>
     <div class="stat-box">🌱 Семена: <span id="seeds">5</span></div>
     <div class="stat-box">🏆 Уровень: <span id="level">1</span></div>
     <div class="stat-box">⭐ Очки: <span id="xp">0</span></div>
@@ -296,10 +366,20 @@ button:disabled {
     </div>
 
     <div class="panel">
+        <h3>🏭 Постройки</h3>
+        <div id="buildings"></div>
+    </div>
+
+    <div class="panel">
+        <h3>🐔 Животные</h3>
+        <div id="animals"></div>
+    </div>
+
+    <div class="panel">
         <h3>🏆 Достижения</h3>
         <div id="achievements">
             <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
-                Открыто: <span id="achievement-count">0</span>/10
+                Открыто: <span id="achievement-count">0</span>/12
             </div>
         </div>
     </div>
@@ -308,9 +388,9 @@ button:disabled {
 <div id="weather-effect"></div>
 
 <script>
-/* ------------------ GAME DATA ------------------ SEO UBIGL*/
+/* ------------------ GAME DATA ------------------ */
 const SIZE = 16;
-let coins = 0;
+let coins = 10;
 let seeds = 5;
 let level = 1;
 let xp = 0;
@@ -323,51 +403,86 @@ let waterRadius = 0;
 let seedChance = 0;
 let autoHarvest = false;
 
+// Погода и сезоны
+let currentWeather = 'sunny';
+let currentSeason = 'spring';
+let weatherMultiplier = 1.25;
+let seasonMultiplier = 1.0;
+let weatherInterval = null;
+let seasonInterval = null;
+
+// Постройки
+const buildings = [
+    {id: 'greenhouse', name: '🏡 Теплица', cost: 500, owned: false, effect: 'Рост на 30% быстрее', bonus: () => growTime = Math.max(500, baseGrowTime * 0.7)},
+    {id: 'barn', name: '🏚️ Сарай', cost: 3500, owned: false, effect: '+3 семени каждые 30с', bonus: null},
+    {id: 'mill', name: '🏭 Мельница', cost: 600, owned: false, effect: '+5 монет каждые 20с', bonus: null},
+    {id: 'well', name: '⛲ Колодец', cost: 250, owned: false, effect: 'Радиус полива +1', bonus: () => waterRadius++}
+];
+
+let baseGrowTime = 3000;
+let barnTimer = null;
+let millTimer = null;
+
+// Животные
+const animals = [
+    {id: 'chicken', name: '🐔 Курица', cost: 600, owned: 0, income: 3, interval: 25000, timer: null, resource: 'яйца'},
+    {id: 'cow', name: '🐄 Корова', cost: 850, owned: 0, income: 8, interval: 40000, timer: null, resource: 'молоко'},
+    {id: 'bee', name: '🐝 Пчела', cost: 320, owned: 0, income: 5, interval: 30000, timer: null, resource: 'мёд', bonus: 'урожай +10%'}
+];
+
+let beeBonus = 0;
+
 const upgrades = [
-    {id: 'speed', name: '⚡ Быстрый рост', cost: 100, level: 0, effect: () => growTime = Math.max(500, 3000 - upgrades[0].level * 500)},
+    {id: 'speed', name: '⚡ Быстрый рост', cost: 100, level: 0, effect: () => baseGrowTime = Math.max(800, 3000 - upgrades[0].level * 400)},
     {id: 'bonus', name: '💎 Бонус урожая', cost: 150, level: 0, effect: () => harvestBonus = upgrades[1].level * 2},
-    {id: 'water', name: '🌊 Радиус полива', cost: 200, level: 0, effect: () => waterRadius = upgrades[2].level},
+    {id: 'water', name: '🌊 Радиус полива', cost: 120, level: 0, effect: () => waterRadius = upgrades[2].level},
     {id: 'seeds', name: '🎁 Шанс семян', cost: 250, level: 0, effect: () => seedChance = upgrades[3].level * 0.1},
     {id: 'auto', name: '🤖 Авто-сбор', cost: 500, level: 0, effect: () => autoHarvest = upgrades[4].level > 0}
 ];
 
 const achievements = [
-    {id: 'first', name: '🌱 Первый урожай', desc: 'Соберите 1 растение', req: 1, unlocked: false},
+    {id: 'first', name: '🌱 Первый урожай', desc: 'Соберите 10 растение', req: 10, unlocked: false},
     {id: 'farmer', name: '👨‍🌾 Фермер', desc: 'Соберите 500 растений', req: 500, unlocked: false},
-    {id: 'rich', name: '💰 Богач', desc: 'Накопите 100000 монет', req: 100000, unlocked: false},
-    {id: 'master', name: '🏆 Мастер', desc: 'Достигните 25 уровня', req: 25, unlocked: false},
+    {id: 'rich', name: '💰 Богач', desc: 'Накопите 1000000 монет', req: 1000000, unlocked: false},
+    {id: 'master', name: '🏆 Мастер', desc: 'Достигните 35 уровня', req: 35, unlocked: false},
     {id: 'collector', name: '🎯 Коллекционер', desc: 'Вырастите все типы растений', req: 10, unlocked: false},
-    {id: 'speed', name: '⚡ Спидран', desc: 'Соберите 10 растений за минуту', req: 10, unlocked: false},
-    {id: 'garden', name: '🌺 Сад', desc: 'Заполните всю ферму', req: SIZE, unlocked: false},
+    {id: 'builder', name: '🏗️ Строитель', desc: 'Купите 3 постройки', req: 3, unlocked: false},
+    {id: 'rancher', name: '🐄 Ранчер', desc: 'Купите 5 животных', req: 5, unlocked: false},
+    {id: 'weather', name: '🌦️ Метеоролог', desc: 'Переживите все типы погоды', req: 4, unlocked: false},
+    {id: 'seasons', name: '📅 Сезонный', desc: 'Побывайте во всех сезонах', req: 4, unlocked: false},
     {id: 'wealthy', name: '💎 Миллионер', desc: 'Накопите 5000000 монет', req: 5000000, unlocked: false},
-    {id: 'legend', name: '⭐ Легенда', desc: 'Достигните 300 уровня', req: 300, unlocked: false},
+    {id: 'legend', name: '⭐ Легенда', desc: 'Достигните 100 уровня', req: 100, unlocked: false},
     {id: 'ultimate', name: '👑 Ультимат', desc: 'Соберите 5000 растений', req: 5000, unlocked: false}
 ];
 
 const plants = [
-    {name: "Пшеница", price: 2, reward: 4, icon: "🌾"},
-    {name: "Кукуруза", price: 4, reward: 7, icon: "🌽"},
-    {name: "Морковь", price: 6, reward: 10, icon: "🥕"},
-    {name: "Помидор", price: 10, reward: 15, icon: "🍅"},
-    {name: "Яблоко", price: 15, reward: 22, icon: "🍎"},
-    {name: "Виноград", price: 22, reward: 32, icon: "🍇"},
-    {name: "Лимон", price: 32, reward: 45, icon: "🍋"},
-    {name: "Клубника", price: 45, reward: 62, icon: "🍓"},
-    {name: "Авокадо", price: 62, reward: 85, icon: "🥑"},
-    {name: "Тыква", price: 85, reward: 115, icon: "🎃"}
+    {name: "Пшеница", price: 2, reward: 4, icon: "🌾", season: 'spring'},
+    {name: "Кукуруза", price: 4, reward: 7, icon: "🌽", season: 'summer'},
+    {name: "Морковь", price: 6, reward: 10, icon: "🥕", season: 'spring'},
+    {name: "Помидор", price: 10, reward: 15, icon: "🍅", season: 'summer'},
+    {name: "Яблоко", price: 15, reward: 22, icon: "🍎", season: 'autumn'},
+    {name: "Виноград", price: 22, reward: 32, icon: "🍇", season: 'autumn'},
+    {name: "Лимон", price: 32, reward: 45, icon: "🍋", season: 'summer'},
+    {name: "Клубника", price: 45, reward: 62, icon: "🍓", season: 'spring'},
+    {name: "Авокадо", price: 62, reward: 85, icon: "🥑", season: 'autumn'},
+    {name: "Тыква", price: 85, reward: 115, icon: "🎃", season: 'autumn'}
 ];
 
 let selectedPlant = plants[0];
 let grownPlants = new Set();
 let harvestInMinute = 0;
 let minuteTimer = null;
+let experiencedWeathers = new Set(['sunny']);
+let experiencedSeasons = new Set(['spring']);
 
 const farm = document.getElementById("farm");
 const shopEl = document.getElementById("shop");
 const upgradesEl = document.getElementById("upgrades");
+const buildingsEl = document.getElementById("buildings");
+const animalsEl = document.getElementById("animals");
 const achievementsEl = document.getElementById("achievements");
 
-/* ------------------ AUDIO ------------------ */
+/* ------------------ AUDIO ------------------ seo ubigl.club*/
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playSound(freq, time, type = 'sine') {
@@ -384,7 +499,7 @@ function playSound(freq, time, type = 'sine') {
     } catch(e) {}
 }
 
-/* ------------------ NOTIFICATIONS ------------------SEO UBIGL.club */
+/* ------------------ NOTIFICATIONS --------u--b---i--g--l- */
 function showNotification(text, isAchievement = false) {
     const notif = document.createElement('div');
     notif.className = 'notification' + (isAchievement ? ' achievement' : '');
@@ -397,7 +512,87 @@ function showNotification(text, isAchievement = false) {
     }, 3000);
 }
 
-/* ------------------ UI ------------------ UBIGLab*/
+/* ------------------ WEATHER SYSTEM ---------seo-----ubigl---- */
+const weathers = [
+    {id: 'sunny', name: '☀️ Солнечно', effect: '+25% урожай', harvest: 1.25, growth: 1.0},
+    {id: 'rain', name: '🌧️ Дождь', effect: '2x скорость роста', harvest: 1.0, growth: 0.5},
+    {id: 'cloudy', name: '☁️ Облачно', effect: 'Норма', harvest: 1.0, growth: 1.0},
+    {id: 'storm', name: '⛈️ Гроза', effect: '+50% урожай, но медленнее', harvest: 1.5, growth: 1.5}
+];
+
+function changeWeather() {
+    const oldWeather = currentWeather;
+    const weather = weathers[Math.floor(Math.random() * weathers.length)];
+    currentWeather = weather.id;
+    weatherMultiplier = weather.harvest;
+    experiencedWeathers.add(weather.id);
+    
+    document.getElementById('weather-status').textContent = weather.name;
+    document.getElementById('weather-effect-text').textContent = weather.effect;
+    
+    growTime = Math.floor(baseGrowTime * weather.growth);
+    
+    applyWeatherEffect(weather.id);
+    
+    if (oldWeather !== weather.id) {
+        showNotification(`Погода изменилась: ${weather.name}`);
+        playSound(500, 0.3);
+    }
+}
+
+function applyWeatherEffect(weatherId) {
+    const weatherEffect = document.getElementById('weather-effect');
+    weatherEffect.innerHTML = '';
+    
+    if (weatherId === 'rain') {
+        for (let i = 0; i < 30; i++) {
+            const drop = document.createElement('div');
+            drop.className = 'rain-drop';
+            drop.style.left = Math.random() * 100 + '%';
+            drop.style.animationDelay = Math.random() * 1 + 's';
+            drop.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+            weatherEffect.appendChild(drop);
+        }
+    }
+}
+
+/* ------------------ SEASON SYSTEM ------------------ */
+const seasons = [
+    {id: 'spring', name: '🌸 Весна', class: 'spring'},
+    {id: 'summer', name: '☀️ Лето', class: 'summer'},
+    {id: 'autumn', name: '🍂 Осень', class: 'autumn'},
+    {id: 'winter', name: '❄️ Зима', class: 'winter'}
+];
+
+function changeSeason() {
+    const currentIndex = seasons.findIndex(s => s.id === currentSeason);
+    const nextIndex = (currentIndex + 1) % seasons.length;
+    const season = seasons[nextIndex];
+    
+    currentSeason = season.id;
+    experiencedSeasons.add(season.id);
+    document.getElementById('season-status').textContent = season.name;
+    document.body.className = season.class;
+    
+    showNotification(`Наступил сезон: ${season.name}`);
+    playSound(700, 0.4);
+    
+    if (season.id === 'winter') {
+        const weatherEffect = document.getElementById('weather-effect');
+        weatherEffect.innerHTML = '';
+        for (let i = 0; i < 20; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snow-flake';
+            flake.textContent = '❄';
+            flake.style.left = Math.random() * 100 + '%';
+            flake.style.animationDelay = Math.random() * 5 + 's';
+            flake.style.fontSize = (Math.random() * 10 + 15) + 'px';
+            weatherEffect.appendChild(flake);
+        }
+    }
+}
+
+/* ------------------ UI ---------------UBIGLab--- */
 function updateUI() {
     document.getElementById('coins').textContent = coins;
     document.getElementById('seeds').textContent = seeds;
@@ -516,7 +711,19 @@ function waterNearby(centerCell) {
 }
 
 function harvest(cell) {
-    const gain = cell.plant.reward + harvestBonus;
+    let gain = cell.plant.reward + harvestBonus;
+    
+    // Бонусы от погоды
+    gain = Math.floor(gain * weatherMultiplier);
+    
+    // Сезонный бонус
+    if (cell.plant.season === currentSeason) {
+        gain = Math.floor(gain * 1.3);
+    }
+    
+    // Бонус от пчёл
+    gain = Math.floor(gain * (1 + beeBonus));
+    
     coins += gain;
     xp += Math.floor(gain / 2);
     totalHarvested++;
@@ -545,7 +752,7 @@ function harvest(cell) {
     updateUI();
 }
 
-/* ------------------ BATCH ACTIONS ------------u--b--i-g-l */
+/* ------------------ BATCH ACTIONS ------------------ */
 function plantAll() {
     let planted = 0;
     cells.forEach(cell => {
@@ -609,16 +816,18 @@ function runAutoMode() {
     }, 500);
 }
 
-/* ------------------ SHOP ------------------ */
+/* ------------------ SHOP -------------seo----UBIGL- */
 function renderShop() {
     shopEl.innerHTML = '';
     plants.forEach((p, idx) => {
         const row = document.createElement("div");
         row.className = "shop-item";
         if (selectedPlant === p) row.classList.add('selected');
-        row.innerHTML = `<span>${p.icon} ${p.name} (Стоит: ${p.price}💰 → Доход: ${p.reward}💰)</span>`;
+        
+        const seasonBonus = p.season === currentSeason ? ' ⭐' : '';
+        row.innerHTML = `<span>${p.icon} ${p.name}${seasonBonus}<br><small>Стоит: ${p.price}💰 → Доход: ${p.reward}💰</small></span>`;
         const btn = document.createElement("button");
-        btn.textContent = `Купить ${p.price}💰`;
+        btn.textContent = `${p.price}💰`;
         btn.disabled = coins < p.price;
         btn.onclick = () => {
             if (coins >= p.price) {
@@ -643,7 +852,7 @@ function renderUpgrades() {
         const cost = upg.cost + upg.level * 10;
         const row = document.createElement("div");
         row.className = "shop-item";
-        row.innerHTML = `<span>${upg.name} (Ур.${upg.level})</span>`;
+        row.innerHTML = `<span>${upg.name}<br><small>Ур.${upg.level}</small></span>`;
         const btn = document.createElement("button");
         btn.textContent = `${cost}💰`;
         btn.disabled = coins < cost;
@@ -652,6 +861,7 @@ function renderUpgrades() {
                 coins -= cost;
                 upg.level++;
                 upg.effect();
+                updateBuildingEffects();
                 updateUI();
                 renderUpgrades();
                 showNotification(`⬆ ${upg.name} улучшено!`);
@@ -660,6 +870,112 @@ function renderUpgrades() {
         row.appendChild(btn);
         upgradesEl.appendChild(row);
     });
+}
+
+/* ------------------ BUILDINGS ------------------ */
+function renderBuildings() {
+    buildingsEl.innerHTML = '';
+    buildings.forEach(building => {
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        if (building.owned) row.classList.add('owned');
+        row.innerHTML = `<span>${building.name}<br><small>${building.effect}</small></span>`;
+        const btn = document.createElement("button");
+        if (building.owned) {
+            btn.textContent = '✅ Куплено';
+            btn.disabled = true;
+        } else {
+            btn.textContent = `${building.cost}💰`;
+            btn.disabled = coins < building.cost;
+            btn.onclick = () => buyBuilding(building);
+        }
+        row.appendChild(btn);
+        buildingsEl.appendChild(row);
+    });
+}
+
+function buyBuilding(building) {
+    if (coins >= building.cost && !building.owned) {
+        coins -= building.cost;
+        building.owned = true;
+        
+        if (building.bonus) building.bonus();
+        
+        if (building.id === 'barn') {
+            barnTimer = setInterval(() => {
+                seeds += 3;
+                showNotification('🏚️ Сарай дал +3 семени');
+                updateUI();
+            }, 30000);
+        }
+        
+        if (building.id === 'mill') {
+            millTimer = setInterval(() => {
+                coins += 5;
+                showNotification('🏭 Мельница дала +5 монет');
+                updateUI();
+            }, 20000);
+        }
+        
+        updateBuildingEffects();
+        updateUI();
+        renderBuildings();
+        showNotification(`🏗️ Построено: ${building.name}`);
+        playSound(900, 0.3);
+    }
+}
+
+function updateBuildingEffects() {
+    baseGrowTime = 3000;
+    upgrades[0].effect();
+    if (buildings[0].owned) {
+        buildings[0].bonus();
+    }
+}
+
+/* ------------------ ANIMALS ------------------ */
+function renderAnimals() {
+    animalsEl.innerHTML = '';
+    animals.forEach(animal => {
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        row.innerHTML = `<span class="animal-icon">${animal.name}</span><br><small>Даёт ${animal.income}💰 за ${animal.resource}<br>Владеете: ${animal.owned}</small>`;
+        const btn = document.createElement("button");
+        btn.textContent = `${animal.cost}💰`;
+        btn.disabled = coins < animal.cost;
+        btn.onclick = () => buyAnimal(animal);
+        row.appendChild(btn);
+        animalsEl.appendChild(row);
+    });
+}
+
+function buyAnimal(animal) {
+    if (coins >= animal.cost) {
+        coins -= animal.cost;
+        animal.owned++;
+        
+        if (animal.id === 'bee') {
+            beeBonus = animal.owned * 0.1;
+        }
+        
+        startAnimalProduction(animal);
+        
+        updateUI();
+        renderAnimals();
+        showNotification(`🎉 Куплено: ${animal.name}`);
+        playSound(850, 0.3);
+    }
+}
+
+function startAnimalProduction(animal) {
+    setInterval(() => {
+        if (animal.owned > 0) {
+            const income = animal.income * animal.owned;
+            coins += income;
+            showNotification(`${animal.name.split(' ')[0]} дал ${income}💰 (${animal.resource})`);
+            updateUI();
+        }
+    }, animal.interval);
 }
 
 /* ------------------ ACHIEVEMENTS ------------------ */
@@ -672,15 +988,17 @@ function checkAchievements() {
         }
 
         let condition = false;
-        if (ach.id === 'first') condition = totalHarvested >= 1;
+        if (ach.id === 'first') condition = totalHarvested >= 10;
         if (ach.id === 'farmer') condition = totalHarvested >= 500;
-        if (ach.id === 'rich') condition = coins >= 100000;
-        if (ach.id === 'master') condition = level >= 15;
+        if (ach.id === 'rich') condition = coins >= 1000000;
+        if (ach.id === 'master') condition = level >= 25;
         if (ach.id === 'collector') condition = grownPlants.size >= 10;
-        if (ach.id === 'speed') condition = harvestInMinute >= 10;
-        if (ach.id === 'garden') condition = cells.filter(c => c.stage > 0).length >= SIZE;
+        if (ach.id === 'builder') condition = buildings.filter(b => b.owned).length >= 3;
+        if (ach.id === 'rancher') condition = animals.reduce((sum, a) => sum + a.owned, 0) >= 5;
+        if (ach.id === 'weather') condition = experiencedWeathers.size >= 4;
+        if (ach.id === 'seasons') condition = experiencedSeasons.size >= 4;
         if (ach.id === 'wealthy') condition = coins >= 5000000;
-        if (ach.id === 'legend') condition = level >= 300;
+        if (ach.id === 'legend') condition = level >= 100;
         if (ach.id === 'ultimate') condition = totalHarvested >= 5000;
 
         if (condition) {
@@ -689,6 +1007,7 @@ function checkAchievements() {
             showNotification(`🏆 ${ach.name}: ${ach.desc}`, true);
             playSound(1200, 0.4, 'square');
             seeds += 5;
+            coins += 20;
         }
     });
 
@@ -699,14 +1018,14 @@ function checkAchievements() {
 function renderAchievements() {
     const list = achievements.map(ach => {
         const status = ach.unlocked ? '✅' : '🔒';
-        return `<div style="text-align:left; padding:5px; opacity:${ach.unlocked ? 1 : 0.5}">
+        return `<div style="text-align:left; padding:5px; opacity:${ach.unlocked ? 1 : 0.5}; font-size: 13px;">
             ${status} ${ach.name}<br>
             <small style="opacity:0.7">${ach.desc}</small>
         </div>`;
     }).join('');
     
     achievementsEl.innerHTML = list + `<div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
-        Открыто: <span id="achievement-count">${achievements.filter(a => a.unlocked).length}</span>/10
+        Открыто: <span id="achievement-count">${achievements.filter(a => a.unlocked).length}</span>/12
     </div>`;
 }
 
@@ -716,7 +1035,13 @@ function saveGame() {
         coins, seeds, level, xp, totalHarvested,
         upgradeLevels: upgrades.map(u => u.level),
         achievementsUnlocked: achievements.map(a => a.unlocked),
-        grownPlantsArray: Array.from(grownPlants)
+        grownPlantsArray: Array.from(grownPlants),
+        buildingsOwned: buildings.map(b => b.owned),
+        animalsOwned: animals.map(a => a.owned),
+        currentWeather,
+        currentSeason,
+        experiencedWeathersArray: Array.from(experiencedWeathers),
+        experiencedSeasonsArray: Array.from(experiencedSeasons)
     };
     localStorage.setItem('miniFarmPro', JSON.stringify(data));
 }
@@ -727,7 +1052,7 @@ function loadGame() {
     
     try {
         const data = JSON.parse(saved);
-        coins = data.coins || 0;
+        coins = data.coins || 10;
         seeds = data.seeds || 5;
         level = data.level || 1;
         xp = data.xp || 0;
@@ -750,10 +1075,60 @@ function loadGame() {
             grownPlants = new Set(data.grownPlantsArray);
         }
         
+        if (data.buildingsOwned) {
+            buildings.forEach((b, i) => {
+                b.owned = data.buildingsOwned[i] || false;
+                if (b.owned) {
+                    if (b.id === 'barn') {
+                        barnTimer = setInterval(() => {
+                            seeds += 3;
+                            updateUI();
+                        }, 30000);
+                    }
+                    if (b.id === 'mill') {
+                        millTimer = setInterval(() => {
+                            coins += 5;
+                            updateUI();
+                        }, 20000);
+                    }
+                }
+            });
+        }
+        
+        if (data.animalsOwned) {
+            animals.forEach((a, i) => {
+                a.owned = data.animalsOwned[i] || 0;
+                if (a.owned > 0) {
+                    startAnimalProduction(a);
+                    if (a.id === 'bee') {
+                        beeBonus = a.owned * 0.1;
+                    }
+                }
+            });
+        }
+        
+        if (data.currentWeather) currentWeather = data.currentWeather;
+        if (data.currentSeason) {
+            currentSeason = data.currentSeason;
+            const season = seasons.find(s => s.id === currentSeason);
+            if (season) document.body.className = season.class;
+        }
+        
+        if (data.experiencedWeathersArray) {
+            experiencedWeathers = new Set(data.experiencedWeathersArray);
+        }
+        if (data.experiencedSeasonsArray) {
+            experiencedSeasons = new Set(data.experiencedSeasonsArray);
+        }
+        
+        updateBuildingEffects();
         updateUI();
-        renderUpgrades();
-        renderAchievements();
         renderShop();
+        renderUpgrades();
+        renderBuildings();
+        renderAnimals();
+        renderAchievements();
+        changeWeather();
     } catch(e) {
         console.error('Ошибка загрузки:', e);
     }
@@ -763,9 +1138,17 @@ function loadGame() {
 for (let i = 0; i < SIZE; i++) createCell();
 renderShop();
 renderUpgrades();
+renderBuildings();
+renderAnimals();
 renderAchievements();
 loadGame();
 updateUI();
+
+// Смена погоды каждые 45 секунд
+weatherInterval = setInterval(changeWeather, 45000);
+
+// Смена сезона каждые 2 минуты
+seasonInterval = setInterval(changeSeason, 120000);
 
 setInterval(saveGame, 10000);
 
@@ -776,6 +1159,9 @@ if (!minuteTimer) {
 }
 
 window.addEventListener('beforeunload', saveGame);
+
+// Инициализация погоды
+changeWeather();
 </script>
 
 </body>
